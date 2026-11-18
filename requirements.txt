@@ -1,0 +1,14 @@
+# Core ML & Computer Vision
+numpy>=1.26.0,<2.0.0
+ultralytics>=8.3.0
+opencv-python>=4.9.0
+scipy>=1.11.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+pyyaml>=6.0.1
+motmetrics>=1.4.0
+tqdm>=4.66.0
+lapx>=0.5.5
+
+# Testing
+pytest>=8.0.0

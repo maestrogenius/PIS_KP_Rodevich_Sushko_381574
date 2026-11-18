@@ -1,0 +1,51 @@
+project:
+  name: "pis-people-tracking"
+  seed: 42
+
+paths:
+  raw_mot17_dir: "data/raw/MOT17"
+  yolo_dataset_dir: "data/processed/yolo"
+  yolo_yaml: "data/processed/mot17.yaml"
+  models_dir: "models"
+  best_weights: "models/best.pt"
+  reports_dir: "reports"
+
+dataset:
+  name: "MOT17"
+  class_id_pedestrian: 1
+  min_conf: 1
+  min_visibility: 0.0
+  # Strict sequence-level split to prevent frame leakage between splits
+  splits:
+    train:
+      - "MOT17-02-FRCNN"
+      - "MOT17-04-FRCNN"
+      - "MOT17-05-FRCNN"
+      - "MOT17-10-FRCNN"
+    val:
+      - "MOT17-13-FRCNN"
+    test:
+      - "MOT17-09-FRCNN"
+      - "MOT17-11-FRCNN"
+
+training:
+  base_model: "yolo11s.pt"
+  imgsz: 640
+  batch: 8
+  epochs: 25
+  smoke_epochs: 5
+  smoke_fraction: 0.2
+  patience: 8
+  workers: 4
+  device: 0
+  amp: true
+
+inference:
+  conf_threshold: 0.25
+  iou_threshold: 0.5
+  tracker_config: "configs/bytetrack.yaml"
+
+targets:
+  map50: 0.75
+  mota: 0.60
+  idf1: 0.60

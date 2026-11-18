@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+
+# Large data and training outputs
+data/raw/
+data/processed/
+runs/
+*.zip
+*.tar.gz
+*.mp4
+*.avi
+
+# Model weights (keep README/notes, track final best.pt via Git LFS or release if needed)
+models/*.pt
+models/*.onnx
+!models/.gitkeep
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
