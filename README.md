@@ -21,6 +21,23 @@
 
 ## Быстрый старт (Python 3.11)
 
+Установите uv
+https://docs.astral.sh/uv/getting-started/installation/
+
+Linux/MacOS
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Windows
+
+```powershell
+winget install --id=astral-sh.uv  -e
+```
+
+Затем
+
 ```powershell
 uv venv --python 3.11 .venv
 uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu124
@@ -41,12 +58,18 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python.exe -m pytest -v tests/test_project.py
 ```
 
+## Запуск основного файла
+
+```powershell
+.venv\Scripts\python.exe src\inference\tracker.py
+```
+
 ## Итоговые результаты оценки на тестовых сценах (MOT17-09 и MOT17-11)
 
-| Модель | MOTA (%) | IDF1 (%) | Precision (%) | Recall (%) | IDSW | FP | FN |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Baseline (HOG + SVM + IoU) | -43.57 | 12.58 | 21.19 | 15.63 | 156 | 8582 | 12454 |
-| Pretrained (YOLO11s COCO + ByteTrack) | 54.12 | 57.56 | 88.15 | 62.98 | 58 | 1250 | 5464 |
-| Fine-tuned (первая версия, 640) | 46.50 | 46.27 | 80.12 | 62.68 | 92 | 2296 | 5509 |
-| Exp3 best (Kaggle, 640) | 46.43 | 54.53 | 81.30 | 61.01 | 80 | 2071 | 5756 |
-| Exp2 best (Kaggle, 1280, по умолчанию) | 50.46 | 48.96 | 93.69 | 54.56 | 62 | 542 | 6708 |
+| Модель                                 | MOTA (%) | IDF1 (%) | Precision (%) | Recall (%) | IDSW | FP   | FN    |
+| :------------------------------------- | :------- | :------- | :------------ | :--------- | :--- | :--- | :---- |
+| Baseline (HOG + SVM + IoU)             | -43.57   | 12.58    | 21.19         | 15.63      | 156  | 8582 | 12454 |
+| Pretrained (YOLO11s COCO + ByteTrack)  | 54.12    | 57.56    | 88.15         | 62.98      | 58   | 1250 | 5464  |
+| Fine-tuned (первая версия, 640)        | 46.50    | 46.27    | 80.12         | 62.68      | 92   | 2296 | 5509  |
+| Exp3 best (Kaggle, 640)                | 46.43    | 54.53    | 81.30         | 61.01      | 80   | 2071 | 5756  |
+| Exp2 best (Kaggle, 1280, по умолчанию) | 50.46    | 48.96    | 93.69         | 54.56      | 62   | 542  | 6708  |
