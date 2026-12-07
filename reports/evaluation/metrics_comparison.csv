@@ -1,0 +1,4 @@
+﻿Модель;MOTA (%);IDF1 (%);Precision (%);Recall (%);ID Switches;False Positives (FP);Misses (FN)
+Baseline (HOG+IoU);-43.57;12.58;21.19;15.63;156;8582;12454
+Pretrained (YOLO11s);54.12;57.56;88.15;62.98;58;1250;5464
+Fine-tuned (YOLO11s);46.5;46.27;80.12;62.68;92;2296;5509

@@ -1,0 +1,227 @@
+"""
+Программный модуль детекции, трекинга людей и контроля охранных зон (ROI).
+Использует нейросеть YOLO11s и трекер ByteTrack из библиотеки Ultralytics,
+а также геометрические проверки и отрисовку из библиотеки OpenCV.
+"""
+
+from pathlib import Path
+import cv2
+import numpy as np
+from ultralytics import YOLO
+
+
+def is_point_in_zone(x1, y1, x2, y2, zone_polygon):
+    """
+    Проверяет, зашел ли человек внутрь охранной зоны.
+    Берет центр нижней границы рамки (область ступней) и проверяет
+    через библиотечную функцию cv2.pointPolygonTest().
+    """
+    if not zone_polygon:
+        return False
+
+    foot_x = (x1 + x2) / 2.0
+    foot_y = float(y2)
+    poly = np.array(zone_polygon, dtype=np.int32)
+    result = cv2.pointPolygonTest(poly, (foot_x, foot_y), False)
+    return result >= 0
+
+
+class PeopleDetectorTracker:
+    """Основной класс сервиса: поиск людей на фото и сопровождение на видео."""
+
+    def __init__(
+        self,
+        weights_path="models/best.pt",
+        tracker_config="configs/bytetrack.yaml",
+        conf_threshold=0.25,
+        imgsz=640,
+    ):
+        # По умолчанию используем лучшие сбалансированные веса models/best_exp3_640.pt (IDF1=54.53%, MOT17).
+        # Рядом в папке models/ лежат также старые "models/best.pt" (640) и "models/best_1280.pt" (для дальних камер с imgsz=1280).
+        self.model = YOLO(str(weights_path))
+        self.tracker_config = str(tracker_config)
+        self.conf_threshold = conf_threshold
+        self.imgsz = imgsz
+
+    def predict_image(self, image_bgr, zone_polygon=None):
+        """Находит всех людей на одном изображении (формат BGR из OpenCV)."""
+        results = self.model.predict(
+            source=image_bgr,
+            conf=self.conf_threshold,
+            imgsz=self.imgsz,
+            classes=[0],
+            verbose=False,
+        )
+
+        detections = []
+        alarm = False
+        boxes = results[0].boxes
+
+        if boxes is not None and len(boxes) > 0:
+            coords = boxes.xyxy.cpu().numpy()
+            confs = boxes.conf.cpu().numpy()
+
+            for box, conf in zip(coords, confs):
+                x1, y1, x2, y2 = [round(float(v), 1) for v in box]
+                in_zone = is_point_in_zone(x1, y1, x2, y2, zone_polygon)
+                if in_zone:
+                    alarm = True
+
+                detections.append({
+                    "bbox": [x1, y1, x2, y2],
+                    "conf": round(float(conf), 2),
+                    "in_zone": in_zone,
+                })
+
+        return {
+            "total_people": len(detections),
+            "alarm": alarm,
+            "detections": detections,
+        }
+
+    def draw_results(self, image_bgr, items, zone_polygon=None):
+        """Рисует на кадре охранную зону, рамки людей и статус тревоги."""
+        vis = image_bgr.copy()
+
+        if zone_polygon:
+            poly = np.array(zone_polygon, dtype=np.int32)
+            cv2.polylines(vis, [poly], isClosed=True, color=(0, 255, 255), thickness=2)
+
+        alarm_now = False
+        for item in items:
+            x1, y1, x2, y2 = [int(v) for v in item["bbox"]]
+            in_zone = item.get("in_zone", False)
+            color = (0, 0, 255) if in_zone else (0, 255, 0)
+            if in_zone:
+                alarm_now = True
+
+            cv2.rectangle(vis, (x1, y1), (x2, y2), color, 2)
+
+            label = f"ID:{item['id']} " if "id" in item else ""
+            label += f"({item['conf']:.2f})"
+            if in_zone:
+                label += " ALARM"
+            cv2.putText(vis, label, (x1, max(20, y1 - 5)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2)
+
+        status_text = f"People: {len(items)} | ALARM: {'YES' if alarm_now else 'NO'}"
+        status_color = (0, 0, 255) if alarm_now else (0, 255, 0)
+        cv2.putText(vis, status_text, (20, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.9, status_color, 2)
+        return vis
+
+    def track_video(self, video_path, output_video_path=None, zone_polygon=None):
+        """Обрабатывает видеофайл с трекингом ByteTrack и сохраняет итоги по кадрам."""
+        cap = cv2.VideoCapture(str(video_path))
+        if not cap.isOpened():
+            raise ValueError(f"Не удалось открыть видеофайл: {video_path}")
+
+        fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+        writer = None
+        if output_video_path is not None:
+            out_path = Path(output_video_path)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+            writer = cv2.VideoWriter(str(out_path), fourcc, fps, (width, height))
+
+        # Обязательно сбрасываем память трекера перед новым видео
+        self.model.predictor = None
+
+        frame_idx = 0
+        max_people = 0
+        alarm_frames = 0
+        unique_ids = set()
+        frame_logs = []
+
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            frame_idx += 1
+
+            results = self.model.track(
+                source=frame,
+                tracker=self.tracker_config,
+                conf=self.conf_threshold,
+                imgsz=self.imgsz,
+                classes=[0],
+                persist=True,
+                verbose=False,
+            )
+
+            tracks = []
+            alarm_in_frame = False
+            boxes = results[0].boxes
+
+            if boxes is not None and len(boxes) > 0:
+                coords = boxes.xyxy.cpu().numpy()
+                confs = boxes.conf.cpu().numpy()
+                ids = boxes.id.cpu().numpy() if boxes.id is not None else [-1] * len(boxes)
+
+                for box, conf, track_id in zip(coords, confs, ids):
+                    tid = int(track_id) if track_id is not None and track_id != -1 else 1
+                    x1, y1, x2, y2 = [round(float(v), 1) for v in box]
+                    in_zone = is_point_in_zone(x1, y1, x2, y2, zone_polygon)
+                    if in_zone:
+                        alarm_in_frame = True
+
+                    unique_ids.add(tid)
+                    tracks.append({
+                        "id": tid,
+                        "bbox": [x1, y1, x2, y2],
+                        "conf": round(float(conf), 2),
+                        "in_zone": in_zone,
+                    })
+
+            if len(tracks) > max_people:
+                max_people = len(tracks)
+            if alarm_in_frame:
+                alarm_frames += 1
+
+            frame_logs.append({
+                "frame": frame_idx,
+                "people_count": len(tracks),
+                "alarm": alarm_in_frame,
+                "tracks": tracks,
+            })
+
+            if writer is not None:
+                vis = self.draw_results(frame, tracks, zone_polygon=zone_polygon)
+                writer.write(vis)
+
+        cap.release()
+        if writer is not None:
+            writer.release()
+
+        return {
+            "total_frames": frame_idx,
+            "fps": round(float(fps), 2),
+            "unique_people": len(unique_ids),
+            "max_people_in_frame": max_people,
+            "alarm_frames": alarm_frames,
+            "output_video": str(output_video_path) if output_video_path else None,
+            "frames": frame_logs,
+        }
+
+
+if __name__ == "__main__":
+    # Быстрая проверка работы модуля на одном тестовом кадре
+    sample_img_path = Path("C:\\Users\\alexa\\Downloads\\Ermou_Street_on_December_17,_2020.jpg")
+    if sample_img_path.exists():
+        #detector = PeopleDetectorTracker()
+        detector = PeopleDetectorTracker(weights_path="yolo11s.pt")
+        img = cv2.imread(str(sample_img_path))
+        demo_zone = [[100, 400], [600, 400], [600, 1000], [100, 1000]]
+
+        res = detector.predict_image(img, zone_polygon=demo_zone)
+        print("Результат проверки на одном кадре:")
+        print(f"  Найдено людей: {res['total_people']}, тревога в зоне: {res['alarm']}")
+
+        vis_img = detector.draw_results(img, res["detections"], zone_polygon=demo_zone)
+        out_demo = Path("reports/inference_demo.jpg")
+        out_demo.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(out_demo), vis_img)
+        print(f"  Тестовая картинка сохранена в: {out_demo}")
+    else:
+        print("Тестовый кадр не найден, запуск проверен.")

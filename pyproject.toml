@@ -1,9 +1,0 @@
-[project]
-name = "pis-people-tracking"
-version = "0.1.0"
-description = "People detection and tracking service for security and video surveillance (YOLO11s + ByteTrack)"
-requires-python = ">=3.11,<3.12"
-
-[tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]

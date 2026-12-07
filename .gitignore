@@ -19,9 +19,9 @@ runs/
 *.mp4
 *.avi
 
-# Model weights (keep README/notes, track final best.pt via Git LFS or release if needed)
-models/*.pt
-models/*.onnx
+# Model weights (keep README/notes, do not commit heavy .pt checkpoints)
+*.pt
+*.onnx
 !models/.gitkeep
 
 # OS / IDE files
