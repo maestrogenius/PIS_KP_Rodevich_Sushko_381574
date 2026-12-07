@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 
 # Имя сцены и шаг кадров (можно поменять руками прямо здесь)
-SCENE_NAME = "MOT17-06-FRCNN"
+SCENE_NAME = "MOT17-09-FRCNN"
 FRAME_STEP = 50
 
 RAW_SCENE_DIR = Path("data/raw/MOT17") / SCENE_NAME

@@ -13,7 +13,7 @@ import pandas as pd
 
 
 RAW_DIR = Path("data/raw/MOT17")
-PRED_DIR = Path("reports/predictions/yolo11s_finetuned")
+PRED_DIR = Path("reports/predictions/exp2_1280")
 ERRORS_DIR = Path("reports/errors")
 TEST_SCENES = ["MOT17-09-FRCNN", "MOT17-11-FRCNN"]
 
@@ -119,7 +119,11 @@ def save_errors_table(rows, errors_dir):
 
 def main():
     ERRORS_DIR.mkdir(parents=True, exist_ok=True)
-    print("Поиск характерных ошибок модели YOLO11s на тестовых сценах...")
+    # Удаляем старые картинки прошлых прогонов, чтобы в папке остались только 12 актуальных примеров
+    for old_img in ERRORS_DIR.glob("error_case_*.jpg"):
+        old_img.unlink()
+
+    print("Поиск характерных ошибок модели Exp2 (1280, best_1280.pt) на тестовых сценах...")
 
     table_rows = []
     next_idx = 1

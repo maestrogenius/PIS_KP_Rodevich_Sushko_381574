@@ -14,7 +14,7 @@
 - `src/models/` : базовый алгоритм без нейросетей (`baseline_hog_iou.py`), обучение `YOLO11s` (`train_yolo11.py`), проверка предобученной (`test_pretrained.py`) и дообученной (`test_finetuned.py`) моделей.
 - `src/inference/` : модуль детекции, трекинга и охранных зон (`tracker.py` с классом `PeopleDetectorTracker`).
 - `src/evaluation/` : оценка метрик (`evaluate.py`), поиск и разбор ошибок (`error_analysis.py`), сводка экспериментов Kaggle (`compare_experiments.py`) и проверка новых весов (`test_best_weights.py`).
-- `models/` : сохраненные веса (`best_exp3_640.pt` по умолчанию, `best_1280.pt` для дальнего плана CCTV, `best.pt` первая версия).
+- `models/` : сохраненные веса (`best_1280.pt` по умолчанию для `imgsz=1280`, `best_exp3_640.pt` сбалансированный вариант на 640, `best.pt` первая версия).
 - `reports/` : графики и статистика EDA, графики обучения, 12 примеров ошибок, эксперименты Kaggle (`exp1` .. `exp5`), наглядное сравнение на ночной улице (`demo_comparison/`) и итоговые таблицы CSV.
 - `tests/` : модульные автотесты (`test_project.py`).
 - `HANDOFF.md` : простая инструкция по подключению модуля к FastAPI и Streamlit.
@@ -48,5 +48,5 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 | Baseline (HOG + SVM + IoU) | -43.57 | 12.58 | 21.19 | 15.63 | 156 | 8582 | 12454 |
 | Pretrained (YOLO11s COCO + ByteTrack) | 54.12 | 57.56 | 88.15 | 62.98 | 58 | 1250 | 5464 |
 | Fine-tuned (первая версия, 640) | 46.50 | 46.27 | 80.12 | 62.68 | 92 | 2296 | 5509 |
-| Exp3 best (Kaggle, 640, по умолчанию) | 46.43 | 54.53 | 81.30 | 61.01 | 80 | 2071 | 5756 |
-| Exp2 best (Kaggle, 1280, дальний план) | 50.46 | 48.96 | 93.69 | 54.56 | 62 | 542 | 6708 |
+| Exp3 best (Kaggle, 640) | 46.43 | 54.53 | 81.30 | 61.01 | 80 | 2071 | 5756 |
+| Exp2 best (Kaggle, 1280, по умолчанию) | 50.46 | 48.96 | 93.69 | 54.56 | 62 | 542 | 6708 |

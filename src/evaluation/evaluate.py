@@ -15,10 +15,13 @@ PRED_DIR = Path("reports/predictions")
 REPORTS_DIR = Path("reports/evaluation")
 TEST_SCENES = ["MOT17-09-FRCNN", "MOT17-11-FRCNN"]
 
+# (полное название для CSV, короткая подпись для графика, папка в reports/predictions/)
 MODELS = [
-    ("Baseline (HOG+IoU)", "baseline"),
-    ("Pretrained (YOLO11s)", "yolo11s_pretrained"),
-    ("Fine-tuned (YOLO11s)", "yolo11s_finetuned"),
+    ("Baseline (HOG+IoU)", "Baseline\nHOG+IoU", "baseline"),
+    ("Pretrained (YOLO11s COCO)", "Pretrained\nYOLO11s", "yolo11s_pretrained"),
+    ("Fine-tuned v1 (640)", "Fine-tuned\nv1 (640)", "yolo11s_finetuned"),
+    ("Exp3 best (Kaggle 640)", "Exp3\n(640)", "exp3_640"),
+    ("Exp2 best (Kaggle 1280)", "Exp2\n(1280)", "exp2_1280"),
 ]
 
 METRICS = [
@@ -32,7 +35,7 @@ METRICS = [
 ]
 
 
-def evaluate_model(model_title, folder_name):
+def evaluate_model(model_title, short_label, folder_name):
     """Считает итоговые метрики одной модели по двум тестовым сценам."""
     accs = []
     scene_names = []
@@ -69,6 +72,7 @@ def evaluate_model(model_title, folder_name):
 
     return {
         "model": model_title,
+        "short": short_label,
         "mota": round(float(overall["mota"]) * 100.0, 2),
         "idf1": round(float(overall["idf1"]) * 100.0, 2),
         "precision": round(float(overall["precision"]) * 100.0, 2),
@@ -80,7 +84,7 @@ def evaluate_model(model_title, folder_name):
 
 
 def save_metrics_table(rows, reports_dir):
-    """Сохраняет итоговые метрики в простую таблицу CSV (открывается в Excel)."""
+    """Сохраняет итоговые метрики в простую таблицу CSV (с запятой для русского Excel)."""
     csv_path = reports_dir / "metrics_comparison.csv"
     with open(csv_path, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f, delimiter=";")
@@ -95,7 +99,7 @@ def save_metrics_table(rows, reports_dir):
             "Misses (FN)",
         ])
         for r in rows:
-            writer.writerow([
+            vals = [
                 r["model"],
                 r["mota"],
                 r["idf1"],
@@ -104,51 +108,56 @@ def save_metrics_table(rows, reports_dir):
                 r["idsw"],
                 r["fp"],
                 r["fn"],
-            ])
+            ]
+            # Заменяем точку на запятую в дробных числах, чтобы русский Excel не превращал их в даты
+            writer.writerow([str(v).replace(".", ",") if isinstance(v, float) else v for v in vals])
 
 
 def save_charts(rows, reports_dir):
-    """Строит три простых отдельных графика для сравнения моделей."""
-    names = [r["model"] for r in rows]
+    """Строит три простых отдельных графика для сравнения всех пяти моделей."""
+    names = [r["short"] for r in rows]
     mota_vals = [r["mota"] for r in rows]
     idf1_vals = [r["idf1"] for r in rows]
     fp_vals = [r["fp"] for r in rows]
-    colors = ["indianred", "seagreen", "steelblue"]
+    colors = ["indianred", "seagreen", "steelblue", "darkorange", "mediumpurple"]
 
     # График 1: точность трекинга MOTA (%)
-    plt.figure(figsize=(7, 4))
+    plt.figure(figsize=(9, 4.5))
     plt.bar(names, mota_vals, color=colors)
     plt.axhline(0, color="black", linewidth=0.8)
-    plt.title("Сравнение точности трекинга MOTA (%)")
+    plt.title("Сравнение точности трекинга MOTA (%) по всем 5 моделям")
     plt.ylabel("MOTA (%)")
+    plt.tight_layout()
     plt.savefig(reports_dir / "chart_mota.png", dpi=150)
     plt.close()
 
     # График 2: стабильность удержания ID (IDF1 %)
-    plt.figure(figsize=(7, 4))
+    plt.figure(figsize=(9, 4.5))
     plt.bar(names, idf1_vals, color=colors)
-    plt.title("Стабильность удержания ID (IDF1 %)")
+    plt.title("Стабильность удержания ID (IDF1 %) по всем 5 моделям")
     plt.ylabel("IDF1 (%)")
+    plt.tight_layout()
     plt.savefig(reports_dir / "chart_idf1.png", dpi=150)
     plt.close()
 
     # График 3: число ложных срабатываний (FP)
-    plt.figure(figsize=(7, 4))
+    plt.figure(figsize=(9, 4.5))
     plt.bar(names, fp_vals, color=colors)
-    plt.title("Ложные срабатывания (False Positives)")
+    plt.title("Ложные срабатывания (False Positives) по всем 5 моделям")
     plt.ylabel("Количество лишних рамок")
+    plt.tight_layout()
     plt.savefig(reports_dir / "chart_fp.png", dpi=150)
     plt.close()
 
 
 def main():
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    print("Запуск оценки метрик motmetrics для трех моделей...")
+    print("Запуск оценки метрик motmetrics для всех пяти моделей...")
 
     rows = []
-    for model_title, folder_name in MODELS:
+    for model_title, short_label, folder_name in MODELS:
         print(f"\nРасчет для: {model_title}")
-        row = evaluate_model(model_title, folder_name)
+        row = evaluate_model(model_title, short_label, folder_name)
         rows.append(row)
         print(
             f"  MOTA: {row['mota']}% | IDF1: {row['idf1']}% | "

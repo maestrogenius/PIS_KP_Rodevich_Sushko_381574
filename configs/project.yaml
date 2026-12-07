@@ -7,7 +7,7 @@ paths:
   yolo_dataset_dir: "data/processed/yolo"
   yolo_yaml: "data/processed/mot17.yaml"
   models_dir: "models"
-  best_weights: "models/best.pt"
+  best_weights: "models/best_1280.pt"
   reports_dir: "reports"
 
 dataset:
@@ -31,21 +31,23 @@ dataset:
 training:
   base_model: "yolo11s.pt"
   imgsz: 640
-  batch: 8
-  epochs: 25
-  smoke_epochs: 5
-  smoke_fraction: 0.2
-  patience: 8
-  workers: 4
+  batch: 16
+  epochs: 50
+  local_quick_epochs: 10
+  local_batch: 8
+  patience: 0
+  workers: 2
   device: 0
   amp: true
 
 inference:
+  imgsz: 1280
   conf_threshold: 0.25
   iou_threshold: 0.5
   tracker_config: "configs/bytetrack.yaml"
 
+# Ориентиры качества на тестовых сценах MOT17-09 и MOT17-11 (без утечки кадров)
 targets:
-  map50: 0.75
-  mota: 0.60
-  idf1: 0.60
+  mota: 0.50
+  idf1: 0.50
+  precision: 0.80

@@ -13,6 +13,7 @@ __pycache__/
 # Large data and training outputs
 data/raw/
 data/processed/
+reports/raw_audit/
 runs/
 *.zip
 *.tar.gz
