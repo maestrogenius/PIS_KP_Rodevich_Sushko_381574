@@ -42,6 +42,7 @@ winget install --id=astral-sh.uv  -e
 uv venv --python 3.11 .venv
 uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu124
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+copy .env.example .env
 ```
 
 Запуск основных скриптов (из корня `PIS_KP`):

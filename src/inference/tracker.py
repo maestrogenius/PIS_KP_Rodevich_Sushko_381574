@@ -5,6 +5,7 @@
 """
 
 from pathlib import Path
+import os
 import cv2
 import numpy as np
 from ultralytics import YOLO
@@ -31,10 +32,10 @@ class PeopleDetectorTracker:
 
     def __init__(
         self,
-        weights_path="models/best_1280.pt",
-        tracker_config="configs/bytetrack.yaml",
-        conf_threshold=0.25,
-        imgsz=1280,
+        weights_path=os.environ.get("WEIGHTS_PATH"),
+        tracker_config=os.environ.get("TRACKER_CONFIG"),
+        conf_threshold=float(os.environ.get("CONF_THRESHOLD")),
+        imgsz=int(os.environ.get("IMGSZ")),
     ):
         # По умолчанию используем веса высокого разрешения models/best_1280.pt (MOTA=50.46%, Precision=93.69%, FP=542 на MOT17).
         # Другие готовые варианты: "yolo11s.pt" (640, универсальная COCO) и "models/best_exp3_640.pt" (640, IDF1=54.53%).
@@ -236,7 +237,7 @@ def create_demo_video(frames_dir, output_mp4, num_frames=50, fps=25.0):
 if __name__ == "__main__":
     # Укажи путь к своему видеофайлу (например, r"C:\Users\alexa\Downloads\video.mp4"),
     # чтобы прогнать его напрямую. Если оставить None, выполнится стандартная проверка на MOT17-09.
-    CUSTOM_VIDEO_PATH = r"C:\Users\Goodvin\Downloads\demo_video_input.mp4"
+    CUSTOM_VIDEO_PATH = os.environ.get("CUSTOM_VIDEO_PATH")
 
     detector = PeopleDetectorTracker()
     demo_zone = [[100, 400], [600, 400], [600, 1000], [100, 1000]]
