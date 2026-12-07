@@ -234,40 +234,56 @@ def create_demo_video(frames_dir, output_mp4, num_frames=50, fps=25.0):
 
 
 if __name__ == "__main__":
+    # Укажи путь к своему видеофайлу (например, r"C:\Users\alexa\Downloads\video.mp4"),
+    # чтобы прогнать его напрямую. Если оставить None, выполнится стандартная проверка на MOT17-09.
+    CUSTOM_VIDEO_PATH = r"C:\Users\alexa\Downloads\14782389_3840_2160_60fps.mp4"
+
     detector = PeopleDetectorTracker()
     demo_zone = [[100, 400], [600, 400], [600, 1000], [100, 1000]]
 
-    # 1. Быстрая проверка на одном кадре из тестовой сцены MOT17-09
-    sample_img_path = Path("data/raw/MOT17/MOT17-09-FRCNN/img1/000001.jpg")
-    if sample_img_path.exists():
-        img = cv2.imread(str(sample_img_path))
-        res = detector.predict_image(img, zone_polygon=demo_zone)
-        print("1. Проверка на одном кадре:")
-        print(f"  Найдено людей: {res['total_people']}, тревога в зоне: {res['alarm']}")
-
-        vis_img = detector.draw_results(img, res["detections"], zone_polygon=demo_zone)
-        out_demo = Path("reports/inference_demo.jpg")
-        out_demo.parent.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(out_demo), vis_img)
-        print(f"  Картинка сохранена в: {out_demo}")
-    else:
-        print("Тестовый кадр MOT17 не найден, проверка фото пропущена.")
-
-    # 2. Быстрая проверка track_video() на реальном mp4-ролике (50 кадров MOT17-09)
-    frames_dir = Path("data/raw/MOT17/MOT17-09-FRCNN/img1")
-    input_mp4 = Path("reports/demo_video_input.mp4")
-    output_mp4 = Path("reports/demo_video_output.mp4")
-
-    if frames_dir.exists() and create_demo_video(frames_dir, input_mp4, num_frames=50):
+    if CUSTOM_VIDEO_PATH:
+        custom_in = Path(CUSTOM_VIDEO_PATH)
+        custom_out = Path("reports") / f"{custom_in.stem}_tracked.mp4"
         video_res = detector.track_video(
-            video_path=input_mp4,
-            output_video_path=output_mp4,
-            zone_polygon=demo_zone,
+            video_path=custom_in,
+            output_video_path=custom_out,
         )
-        print("2. Проверка track_video() на реальном mp4:")
+        print(f"Обработка видео: {custom_in}")
         print(f"  Обработано кадров: {video_res['total_frames']} ({video_res['fps']} FPS)")
         print(f"  Уникальных людей: {video_res['unique_people']}, макс. в кадре: {video_res['max_people_in_frame']}")
-        print(f"  Кадров с тревогой: {video_res['alarm_frames']}")
         print(f"  Готовое видео сохранено в: {video_res['output_video']}")
     else:
-        print("Кадры MOT17-09 не найдены, проверка видео пропущена.")
+        # 1. Быстрая проверка на одном кадре из тестовой сцены MOT17-09
+        sample_img_path = Path("data/raw/MOT17/MOT17-09-FRCNN/img1/000001.jpg")
+        if sample_img_path.exists():
+            img = cv2.imread(str(sample_img_path))
+            res = detector.predict_image(img, zone_polygon=demo_zone)
+            print("1. Проверка на одном кадре:")
+            print(f"  Найдено людей: {res['total_people']}, тревога в зоне: {res['alarm']}")
+
+            vis_img = detector.draw_results(img, res["detections"], zone_polygon=demo_zone)
+            out_demo = Path("reports/inference_demo.jpg")
+            out_demo.parent.mkdir(parents=True, exist_ok=True)
+            cv2.imwrite(str(out_demo), vis_img)
+            print(f"  Картинка сохранена в: {out_demo}")
+        else:
+            print("Тестовый кадр MOT17 не найден, проверка фото пропущена.")
+
+        # 2. Быстрая проверка track_video() на реальном mp4-ролике (50 кадров MOT17-09)
+        frames_dir = Path("data/raw/MOT17/MOT17-09-FRCNN/img1")
+        input_mp4 = Path("reports/demo_video_input.mp4")
+        output_mp4 = Path("reports/demo_video_output.mp4")
+
+        if frames_dir.exists() and create_demo_video(frames_dir, input_mp4, num_frames=50):
+            video_res = detector.track_video(
+                video_path=input_mp4,
+                output_video_path=output_mp4,
+                zone_polygon=demo_zone,
+            )
+            print("2. Проверка track_video() на реальном mp4:")
+            print(f"  Обработано кадров: {video_res['total_frames']} ({video_res['fps']} FPS)")
+            print(f"  Уникальных людей: {video_res['unique_people']}, макс. в кадре: {video_res['max_people_in_frame']}")
+            print(f"  Кадров с тревогой: {video_res['alarm_frames']}")
+            print(f"  Готовое видео сохранено в: {video_res['output_video']}")
+        else:
+            print("Кадры MOT17-09 не найдены, проверка видео пропущена.")
