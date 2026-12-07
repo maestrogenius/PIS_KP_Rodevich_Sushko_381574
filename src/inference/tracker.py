@@ -31,10 +31,10 @@ class PeopleDetectorTracker:
 
     def __init__(
         self,
-        weights_path="models/best_1280.pt",
+        weights_path="yolo11s.pt",
         tracker_config="configs/bytetrack.yaml",
         conf_threshold=0.25,
-        imgsz=1280,
+        imgsz=640,
     ):
         # По умолчанию используем веса высокого разрешения models/best_1280.pt (MOTA=50.46%, Precision=93.69%, FP=542 на MOT17).
         # Другие готовые варианты: "yolo11s.pt" (640, универсальная COCO) и "models/best_exp3_640.pt" (640, IDF1=54.53%).
@@ -236,7 +236,7 @@ def create_demo_video(frames_dir, output_mp4, num_frames=50, fps=25.0):
 if __name__ == "__main__":
     # Укажи путь к своему видеофайлу (например, r"C:\Users\alexa\Downloads\video.mp4"),
     # чтобы прогнать его напрямую. Если оставить None, выполнится стандартная проверка на MOT17-09.
-    CUSTOM_VIDEO_PATH = r"C:\Users\alexa\Downloads\14782389_3840_2160_60fps.mp4"
+    CUSTOM_VIDEO_PATH = r"C:\Users\alexa\Downloads\28499-370050342_medium.mp4"
 
     detector = PeopleDetectorTracker()
     demo_zone = [[100, 400], [600, 400], [600, 1000], [100, 1000]]

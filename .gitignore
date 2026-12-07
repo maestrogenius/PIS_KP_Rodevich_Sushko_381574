@@ -20,10 +20,6 @@ runs/
 *.mp4
 *.avi
 
-# Model weights (keep README/notes, do not commit heavy .pt checkpoints)
-*.pt
-*.onnx
-!models/.gitkeep
 
 # OS / IDE files
 .DS_Store
