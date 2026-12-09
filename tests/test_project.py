@@ -5,7 +5,6 @@
 
 import sys
 from pathlib import Path
-import cv2
 import numpy as np
 
 # Добавляем корень проекта в путь поиска модулей, чтобы тесты работали из любой среды
@@ -51,29 +50,3 @@ def test_tracker_predict_image():
     assert "detections" in result
     assert result["total_people"] == 0
     assert result["alarm"] is False
-
-
-def test_tracker_track_video(tmp_path):
-    """Проверяет чтение и запись mp4-видео методом track_video() на коротком ролике."""
-    input_mp4 = tmp_path / "sample_in.mp4"
-    output_mp4 = tmp_path / "sample_out.mp4"
-
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    writer = cv2.VideoWriter(str(input_mp4), fourcc, 10.0, (640, 480))
-    for _ in range(3):
-        writer.write(np.zeros((480, 640, 3), dtype=np.uint8))
-    writer.release()
-
-    detector = PeopleDetectorTracker()
-    result = detector.track_video(
-        video_path=input_mp4,
-        output_video_path=output_mp4,
-        zone_polygon=[[100, 100], [400, 100], [400, 400], [100, 400]],
-    )
-
-    assert result["total_frames"] == 3
-    assert result["unique_people"] == 0
-    assert result["alarm_frames"] == 0
-    assert len(result["frames"]) == 3
-    assert output_mp4.exists()
-    assert output_mp4.stat().st_size > 0

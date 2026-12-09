@@ -32,10 +32,10 @@ class PeopleDetectorTracker:
 
     def __init__(
         self,
-        weights_path=os.environ.get("WEIGHTS_PATH"),
-        tracker_config=os.environ.get("TRACKER_CONFIG"),
-        conf_threshold=float(os.environ.get("CONF_THRESHOLD")),
-        imgsz=int(os.environ.get("IMGSZ")),
+        weights_path=os.environ.get("WEIGHTS_PATH") or "models/best_1280.pt",
+        tracker_config=os.environ.get("TRACKER_CONFIG") or "configs/bytetrack.yaml",
+        conf_threshold=float(os.environ.get("CONF_THRESHOLD") or 0.25),
+        imgsz=int(os.environ.get("IMGSZ") or 1280),
     ):
         # По умолчанию используем веса высокого разрешения models/best_1280.pt (MOTA=50.46%, Precision=93.69%, FP=542 на MOT17).
         # Другие готовые варианты: "yolo11s.pt" (640, универсальная COCO) и "models/best_exp3_640.pt" (640, IDF1=54.53%).

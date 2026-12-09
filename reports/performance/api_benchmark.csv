@@ -1,0 +1,5 @@
+﻿Эндпоинт;Модель;Объем;Средний отклик (мс);P95 отклик (мс);Скорость (RPS / FPS);CPU (%);RAM (МБ);GPU VRAM (МБ)
+POST /detect-image;best_1280;20 фото (Full HD);63.3;67.9;15.81 req/s;6.3;1190.2;193.7
+POST /track-video;best_1280;50 кадров (MP4);4891.8;97.8;10.22 FPS;7.3;1213.5;201.5
+POST /detect-image;yolo11s_coco;20 фото (Full HD);57.4;60.6;17.42 req/s;6.3;1273.4;165.9
+POST /track-video;yolo11s_coco;50 кадров (MP4);4526.1;90.5;11.05 FPS;7.3;1279.3;178.7

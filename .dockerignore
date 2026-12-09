@@ -1,0 +1,14 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+reports/
+models/
+logs/
+temp/
+*.mp4
+*.avi
+.env

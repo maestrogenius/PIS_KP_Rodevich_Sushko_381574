@@ -31,3 +31,5 @@ Thumbs.db
 
 # Setttings
 .env
+logs/
+temp/
