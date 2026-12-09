@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.0" type="device">
+  <diagram id="data_pipeline" name="Диаграмма данных и пайплайна">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Диаграмма данных и пайплайна обработки" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="1089" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Сквозной поток данных: контур подготовки и обучения моделей (офлайн) и контур инференса сервиса (онлайн)" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=12;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="48" width="1089" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="Контур 1. Подготовка данных, обучение и отбор моделей (офлайн)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=8;spacingLeft=14;fontFamily=Arial;fontSize=13;fontStyle=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1.4;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="30" y="82" width="1109" height="276" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="&lt;b&gt;1. Исходный датасет&lt;/b&gt;&lt;br&gt;MOT17 (7 видеосцен)&lt;br&gt;5 316 кадров и gt.txt" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=11;fontFamily=Arial;fontSize=12;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=4;" vertex="1" parent="4">
+          <mxGeometry x="24" y="48" width="182" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="&lt;b&gt;2. Фильтрация и сплит&lt;/b&gt;&lt;br&gt;Только класс «человек»&lt;br&gt;4 train / 1 val / 2 test&lt;br&gt;(без утечки кадров)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="4">
+          <mxGeometry x="244" y="48" width="186" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="&lt;b&gt;3. Конвертация и EDA&lt;/b&gt;&lt;br&gt;Формат YOLO (0..1)&lt;br&gt;Проверка дубликатов&lt;br&gt;и геометрии рамок" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="4">
+          <mxGeometry x="468" y="48" width="188" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="&lt;b&gt;4. Обучение моделей&lt;/b&gt;&lt;br&gt;Baseline (HOG + IoU)&lt;br&gt;Дообучение YOLO11s&lt;br&gt;(локально и Kaggle)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="4">
+          <mxGeometry x="694" y="48" width="184" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="&lt;b&gt;5. Оценка на тесте&lt;/b&gt;&lt;br&gt;Метрики MOTA, IDF1,&lt;br&gt;Precision, Recall&lt;br&gt;Разбор 12 ошибок" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="4">
+          <mxGeometry x="916" y="48" width="172" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="Статистика датасета&lt;br&gt;и графики EDA" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=0.18;fontFamily=Arial;fontSize=11;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;verticalAlign=middle;align=center;" vertex="1" parent="4">
+          <mxGeometry x="476" y="198" width="172" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="Сводка экспериментов&lt;br&gt;и отчёты метрик (CSV)" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=0.18;fontFamily=Arial;fontSize=11;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;verticalAlign=middle;align=center;" vertex="1" parent="4">
+          <mxGeometry x="916" y="198" width="172" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="4" source="5" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="4" source="6" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="4" source="7" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="4" source="8" target="9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.3;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#475569;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="4" source="7" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.3;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#475569;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="4" source="9" target="11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="&lt;b&gt;Хранилище отобранных весов моделей (models/)&lt;/b&gt;&lt;br&gt;best_1280.pt (основная)  |  best_exp3_640.pt  |  yolo11s.pt (COCO)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontFamily=Arial;fontSize=12;fillColor=#FEF3C7;strokeColor=#B45309;strokeWidth=1.6;fontColor=#78350F;verticalAlign=middle;align=center;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="352" y="386" width="480" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="Контур 2. Рабочий пайплайн инференса сервиса (онлайн)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=8;spacingLeft=14;fontFamily=Arial;fontSize=13;fontStyle=1;fillColor=#F0FDF4;strokeColor=#86EFAC;strokeWidth=1.4;fontColor=#14532D;" vertex="1" parent="1">
+          <mxGeometry x="30" y="514" width="1109" height="282" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="&lt;b&gt;1. Входные данные&lt;/b&gt;&lt;br&gt;Фото (JPG/PNG) или&lt;br&gt;видео (MP4), зона ROI,&lt;br&gt;выбор модели и порога" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=16;fontFamily=Arial;fontSize=12;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="19">
+          <mxGeometry x="22" y="52" width="190" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="&lt;b&gt;2. Приём и валидация&lt;/b&gt;&lt;br&gt;Интерфейс Streamlit в&lt;br&gt;сервер FastAPI&lt;br&gt;(проверка файла и ROI)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="19">
+          <mxGeometry x="248" y="52" width="184" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="&lt;b&gt;3. Ядро CV-аналитики&lt;/b&gt;&lt;br&gt;Детекция YOLO11s,&lt;br&gt;трекинг ByteTrack,&lt;br&gt;проверка зоны ROI" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=1.8;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="19">
+          <mxGeometry x="468" y="52" width="188" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="&lt;b&gt;4. Постобработка&lt;/b&gt;&lt;br&gt;Отрисовка рамок, ID&lt;br&gt;и статуса ALARM,&lt;br&gt;кодирование H.264" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fontFamily=Arial;fontSize=12;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="19">
+          <mxGeometry x="692" y="52" width="184" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="&lt;b&gt;5. Выходные данные&lt;/b&gt;&lt;br&gt;JSON-сводка, кадр или&lt;br&gt;размеченное MP4,&lt;br&gt;таблица инцидентов" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=16;fontFamily=Arial;fontSize=12;fillColor=#EFF6FF;strokeColor=#1D4ED8;strokeWidth=1.4;fontColor=#0F172A;verticalAlign=middle;align=center;spacing=6;" vertex="1" parent="19">
+          <mxGeometry x="904" y="52" width="186" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="Журнал запросов и ошибок&lt;br&gt;(logs/api_requests.jsonl)" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=0.18;fontFamily=Arial;fontSize=11;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;verticalAlign=middle;align=center;" vertex="1" parent="19">
+          <mxGeometry x="242" y="198" width="196" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="26" value="Экспорт инцидентов (CSV)&lt;br&gt;и скачивание MP4" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=0.18;fontFamily=Arial;fontSize=11;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.2;fontColor=#334155;verticalAlign=middle;align=center;" vertex="1" parent="19">
+          <mxGeometry x="910" y="198" width="174" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="19" source="20" target="21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="19" source="21" target="22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="19" source="22" target="23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#1E293B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="19" source="23" target="24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.3;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#475569;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="19" source="21" target="25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.3;dashed=1;dashPattern=5 4;endArrow=open;endFill=0;fontFamily=Arial;fontSize=11;labelBackgroundColor=#FFFFFF;fontColor=#475569;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="19" source="24" target="26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="33" value="отбор 3 рабочих весов" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B45309;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#92400E;exitX=0.18;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="9" target="18">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="977" y="260" />
+              <mxPoint x="885" y="260" />
+              <mxPoint x="885" y="428" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" value="загрузка весов при старте" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B45309;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Arial;fontSize=11;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#92400E;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="18" target="22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
