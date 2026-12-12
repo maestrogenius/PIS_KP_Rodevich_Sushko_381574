@@ -5,10 +5,34 @@
 """
 
 from pathlib import Path
+import json
 import os
 import cv2
 import numpy as np
 from ultralytics import YOLO
+
+def parse_demo_zone(raw):
+    """Читает прямоугольник охранной зоны из DEMO_ZONE: [[x, y], ...]."""
+    try:
+        points = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"DEMO_ZONE должен быть JSON-списком точек, получено: {raw}") from exc
+    if not isinstance(points, list) or len(points) < 3:
+        raise ValueError("DEMO_ZONE должен содержать минимум три точки [[x, y], ...]")
+    zone = []
+    for point in points:
+        if (
+            not isinstance(point, (list, tuple))
+            or len(point) != 2
+            or isinstance(point[0], bool)
+            or isinstance(point[1], bool)
+        ):
+            raise ValueError("Каждая точка DEMO_ZONE задаётся парой чисел [x, y]")
+        try:
+            zone.append([int(point[0]), int(point[1])])
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Каждая точка DEMO_ZONE задаётся парой чисел [x, y]") from exc
+    return zone
 
 
 def is_point_in_zone(x1, y1, x2, y2, zone_polygon):
@@ -240,8 +264,8 @@ if __name__ == "__main__":
     CUSTOM_VIDEO_PATH = os.environ.get("CUSTOM_VIDEO_PATH")
 
     detector = PeopleDetectorTracker()
-    demo_zone = [[100, 400], [600, 400], [600, 1000], [100, 1000]]
-
+    demo_zone = parse_demo_zone(os.environ.get("DEMO_ZONE"))
+    
     if CUSTOM_VIDEO_PATH:
         custom_in = Path(CUSTOM_VIDEO_PATH)
         custom_out = Path("reports") / f"{custom_in.stem}_tracked.mp4"
