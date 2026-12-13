@@ -11,8 +11,19 @@ import base64
 import csv
 import io
 import os
+import sys
+from pathlib import Path
+
 import requests
 import streamlit as st
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.ui.zone import initial_percents, load_env_file
+from src.ui.zone_canvas import render_zone_canvas
 
 
 # Адрес сервера FastAPI (локально по умолчанию 127.0.0.1:8000, в Docker задается через API_URL)
@@ -48,6 +59,55 @@ def load_models_list():
     return fallback
 
 
+def init_zone_percents():
+    """Ставит стартовый прямоугольник из DEMO_ZONE, пока его не нарисовали заново."""
+    if "zone_l_keep" in st.session_state:
+        return
+    left, top, right, bottom = initial_percents(os.environ.get("DEMO_ZONE"))
+
+    def snap(value):
+        return round(float(value), 1)
+
+    st.session_state.zone_l_keep = snap(left)
+    st.session_state.zone_t_keep = snap(top)
+    st.session_state.zone_r_keep = snap(right)
+    st.session_state.zone_b_keep = snap(bottom)
+
+
+def video_first_frame(data, suffix):
+    """Читает первый кадр видео в RGB. None, если файл не открылся."""
+    import tempfile
+
+    import cv2
+
+    fd, path = tempfile.mkstemp(suffix=suffix)
+    os.close(fd)
+    try:
+        with open(path, "wb") as handle:
+            handle.write(data)
+        capture = cv2.VideoCapture(path)
+        ok, frame = capture.read()
+        capture.release()
+        if not ok or frame is None:
+            return None
+        return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+
+
+@st.cache_data(show_spinner=False)
+def video_preview_png(data, suffix):
+    """Кэширует первый кадр видео как PNG."""
+    frame = video_first_frame(data, suffix)
+    if frame is None:
+        return None
+    image = Image.fromarray(frame)
+    buf = io.BytesIO()
+    image.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def render_sidebar(health):
     """Отрисовывает стандартную боковую панель настроек модели и охранной зоны ROI."""
     st.sidebar.header("Настройки сервиса")
@@ -71,15 +131,11 @@ def render_sidebar(health):
     )
 
     use_roi = st.sidebar.checkbox("Включить охранную зону (ROI)", value=True)
-    zone_polygon = ""
+    init_zone_percents()
     if use_roi:
-        zone_polygon = st.sidebar.text_input(
-            "Координаты полигона ROI (JSON)",
-            value="[[100,400],[600,400],[600,1000],[100,1000]]",
-            help="Список точек [[x1,y1],[x2,y2],...] в пикселях кадра.",
-        )
+        st.sidebar.caption("Зону задают мышью: зажмите кнопку и растяните прямоугольник на кадре.")
 
-    return model_key, conf_threshold, zone_polygon
+    return model_key, conf_threshold, use_roi
 
 
 def render_markdown_table(rows, max_rows=30):
@@ -108,10 +164,22 @@ def rows_to_csv_bytes(rows):
     return buf.getvalue().encode("utf-8-sig")
 
 
-def render_image_tab(model_key, conf_threshold, zone_polygon):
+def render_image_tab(model_key, conf_threshold, use_roi):
     """Вкладка анализа одиночного изображения через POST /detect-image."""
     st.subheader("Детекция людей на изображении")
     uploaded = st.file_uploader("Выберите изображение (JPG, PNG)", type=["jpg", "jpeg", "png"])
+
+    zone_polygon = ""
+    if uploaded is not None:
+        image = Image.open(io.BytesIO(uploaded.getvalue())).convert("RGB")
+        if use_roi:
+            zone_polygon = render_zone_canvas(
+                image,
+                key="zone-image",
+                hint="Нарисуйте прямоугольник мышью на кадре.",
+            )
+        else:
+            st.image(image, use_container_width=True)
 
     if st.button("Запустить детекцию", key="btn_detect_img"):
         if uploaded is None:
@@ -167,10 +235,23 @@ def render_image_tab(model_key, conf_threshold, zone_polygon):
             st.info("Люди на изображении не обнаружены.")
 
 
-def render_video_tab(model_key, conf_threshold, zone_polygon):
+def render_video_tab(model_key, conf_threshold, use_roi):
     """Вкладка многообъектного трекинга на видео через POST /track-video."""
     st.subheader("Трекинг людей и журнал инцидентов на видео")
     uploaded = st.file_uploader("Выберите видеофайл (MP4, AVI, MOV)", type=["mp4", "avi", "mov"])
+
+    zone_polygon = ""
+    if uploaded is not None and use_roi:
+        suffix = Path(uploaded.name).suffix or ".mp4"
+        png = video_preview_png(uploaded.getvalue(), suffix)
+        if png is None:
+            st.warning("Не удалось прочитать первый кадр. Зона для этого файла не задана.")
+        else:
+            zone_polygon = render_zone_canvas(
+                Image.open(io.BytesIO(png)).convert("RGB"),
+                key="zone-video",
+                hint="Первый кадр. Нарисуйте прямоугольник мышью.",
+            )
 
     if st.button("Запустить трекинг видео", key="btn_track_vid"):
         if uploaded is None:
@@ -258,14 +339,15 @@ def main():
     st.title("Сервис детекции и трекинга людей")
     st.caption("Демонстрационный веб-интерфейс оператора видеонаблюдения (Streamlit + FastAPI).")
 
+    load_env_file(ROOT / ".env")
     health = check_api_health()
-    model_key, conf_threshold, zone_polygon = render_sidebar(health)
+    model_key, conf_threshold, use_roi = render_sidebar(health)
 
     tab_img, tab_vid = st.tabs(["Анализ изображения", "Анализ видео и трекинг"])
     with tab_img:
-        render_image_tab(model_key, conf_threshold, zone_polygon)
+        render_image_tab(model_key, conf_threshold, use_roi)
     with tab_vid:
-        render_video_tab(model_key, conf_threshold, zone_polygon)
+        render_video_tab(model_key, conf_threshold, use_roi)
 
 
 if __name__ == "__main__":

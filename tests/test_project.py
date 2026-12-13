@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.data.prepare_yolo_dataset import mot_to_yolo_bbox
 from src.models.baseline_hog_iou import calculate_iou
-from src.inference.tracker import PeopleDetectorTracker, is_point_in_zone
+from src.inference.tracker import PeopleDetectorTracker, is_point_in_zone, parse_demo_zone, DEFAULT_DEMO_ZONE
 
 
 def test_mot_to_yolo_bbox():
@@ -30,6 +30,23 @@ def test_calculate_iou():
     apart = calculate_iou([0, 0, 100, 100], [200, 200, 300, 300])
     assert same == 1.0
     assert apart == 0.0
+
+
+def test_parse_demo_zone():
+    """Проверяет чтение прямоугольника охранной зоны из строки DEMO_ZONE."""
+    assert parse_demo_zone(None) == DEFAULT_DEMO_ZONE
+    assert parse_demo_zone("  ") == DEFAULT_DEMO_ZONE
+    assert parse_demo_zone("[[10, 20], [30, 20], [30, 40], [10, 40]]") == [
+        [10, 20],
+        [30, 20],
+        [30, 40],
+        [10, 40],
+    ]
+    try:
+        parse_demo_zone("не json")
+        assert False, "битый DEMO_ZONE должен давать ошибку"
+    except ValueError:
+        pass
 
 
 def test_is_point_in_zone():
