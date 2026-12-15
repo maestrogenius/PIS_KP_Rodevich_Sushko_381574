@@ -37,15 +37,15 @@ ALLOWED_VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv"}
 
 # Три рабочие конфигурации моделей из HANDOFF.md
 MODELS_REGISTRY = {
-    "best_1280": {
-        "title": "YOLO11s MOT17 Exp2 (1280, по умолчанию)",
-        "weights": "models/best_1280.pt",
+    "best_exp7": {
+        "title": "YOLO11s MOT17 Exp7 (1280, по умолчанию)",
+        "weights": "models/best_exp7.pt",
         "imgsz": 1280,
     },
-    "best_exp3_640": {
-        "title": "YOLO11s MOT17 Exp3 (640, сбалансированная)",
-        "weights": "models/best_exp3_640.pt",
-        "imgsz": 640,
+    "best_1280": {
+        "title": "YOLO11s MOT17 Exp2 (1280, минимум ложных тревог)",
+        "weights": "models/best_1280.pt",
+        "imgsz": 1280,
     },
     "yolo11s_coco": {
         "title": "YOLO11s COCO (640, предобученная)",
@@ -53,7 +53,7 @@ MODELS_REGISTRY = {
         "imgsz": 640,
     },
 }
-DEFAULT_MODEL_KEY = "best_1280"
+DEFAULT_MODEL_KEY = "best_exp7"
 
 # Кэш уже загруженных в память моделей (чтобы не читать файл .pt при каждом запросе)
 LOADED_TRACKERS = {}

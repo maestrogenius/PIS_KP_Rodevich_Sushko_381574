@@ -1,7 +1,7 @@
 """
 Простой прогон предобученной модели YOLO11s с трекером ByteTrack на тестовых сценах.
 Использует официальный метод model.track() из библиотеки Ultralytics.
-Сохраняет предсказания в reports/predictions/yolo11s_pretrained/ и 10 контрольных картинок (по 5 на сцену).
+Сохраняет предсказания в reports/predictions/ и 10 контрольных картинок (по 5 на сцену).
 """
 
 from pathlib import Path
@@ -11,12 +11,15 @@ from ultralytics import YOLO
 
 
 RAW_DIR = Path("data/raw/MOT17")
-OUTPUT_DIR = Path("reports/predictions/yolo11s_pretrained")
 TEST_SCENES = ["MOT17-09-FRCNN", "MOT17-11-FRCNN"]
 
 WEIGHTS_PATH = "yolo11s.pt"
 TRACKER_CONFIG = "configs/bytetrack.yaml"
 CONF_THRESHOLD = 0.25
+
+# Для равного сравнения с Exp2 ставим 1280 (для базового прогона было 640)
+IMGSZ = 1280
+OUTPUT_DIR = Path("reports/predictions/yolo11s_pretrained_1280")
 
 
 def save_sample_image(img, frame_results, out_path):
@@ -53,7 +56,7 @@ def process_scene(scene, model, output_dir):
     clean_name = scene.replace("-FRCNN", "")
     start_time = time.time()
 
-    print(f"\nОбработка сцены {clean_name} (всего {total} кадров)...")
+    print(f"\nОбработка сцены {clean_name} (всего {total} кадров, imgsz={IMGSZ})...")
 
     for idx, img_path in enumerate(images):
         frame_idx = int(img_path.stem)
@@ -66,6 +69,7 @@ def process_scene(scene, model, output_dir):
             source=img,
             tracker=TRACKER_CONFIG,
             conf=CONF_THRESHOLD,
+            imgsz=IMGSZ,
             classes=[0],
             persist=True,
             verbose=False
@@ -109,7 +113,7 @@ def process_scene(scene, model, output_dir):
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("Загрузка предобученной модели YOLO11s...")
+    print(f"Загрузка предобученной модели YOLO11s (imgsz={IMGSZ})...")
     model = YOLO(WEIGHTS_PATH)
 
     for scene in TEST_SCENES:

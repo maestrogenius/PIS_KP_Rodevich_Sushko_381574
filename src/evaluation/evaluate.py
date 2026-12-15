@@ -18,10 +18,13 @@ TEST_SCENES = ["MOT17-09-FRCNN", "MOT17-11-FRCNN"]
 # (полное название для CSV, короткая подпись для графика, папка в reports/predictions/)
 MODELS = [
     ("Baseline (HOG+IoU)", "Baseline\nHOG+IoU", "baseline"),
-    ("Pretrained (YOLO11s COCO)", "Pretrained\nYOLO11s", "yolo11s_pretrained"),
+    ("Pretrained (YOLO11s COCO 640)", "Pretrained\n640", "yolo11s_pretrained"),
+    ("Pretrained (YOLO11s COCO 1280)", "Pretrained\n1280", "yolo11s_pretrained_1280"),
     ("Fine-tuned v1 (640)", "Fine-tuned\nv1 (640)", "yolo11s_finetuned"),
     ("Exp3 best (Kaggle 640)", "Exp3\n(640)", "exp3_640"),
     ("Exp2 best (Kaggle 1280)", "Exp2\n(1280)", "exp2_1280"),
+    ("Exp2 best (1280, tuned ByteTrack)", "Exp2\ntuned", "exp2_1280_tuned"),
+    ("Exp7 (freeze, step=3, 1280)", "Exp7\n(freeze)", "exp7_best"),
 ]
 
 METRICS = [
@@ -46,7 +49,6 @@ def evaluate_model(model_title, short_label, folder_name):
         ts_file = PRED_DIR / folder_name / f"{clean_name}.txt"
 
         if not gt_file.exists() or not ts_file.exists():
-            print(f"Пропуск {clean_name} для {model_title}: файл не найден")
             continue
 
         # Читаем эталон и оставляем только реальных пешеходов (класс 1, conf 1)
@@ -60,6 +62,9 @@ def evaluate_model(model_title, short_label, folder_name):
         acc = mm.utils.compare_to_groundtruth(gt, ts, "iou", distth=0.5)
         accs.append(acc)
         scene_names.append(clean_name)
+
+    if not accs:
+        return None
 
     mh = mm.metrics.create()
     summary = mh.compute_many(
@@ -114,36 +119,40 @@ def save_metrics_table(rows, reports_dir):
 
 
 def save_charts(rows, reports_dir):
-    """Строит три простых отдельных графика для сравнения всех пяти моделей."""
+    """Строит три простых отдельных графика для сравнения всех моделей."""
     names = [r["short"] for r in rows]
     mota_vals = [r["mota"] for r in rows]
     idf1_vals = [r["idf1"] for r in rows]
     fp_vals = [r["fp"] for r in rows]
-    colors = ["indianred", "seagreen", "steelblue", "darkorange", "mediumpurple"]
+    palette = [
+        "indianred", "seagreen", "teal", "steelblue",
+        "darkorange", "mediumpurple", "goldenrod", "slateblue",
+    ]
+    colors = palette[:len(rows)]
 
     # График 1: точность трекинга MOTA (%)
-    plt.figure(figsize=(9, 4.5))
+    plt.figure(figsize=(10, 4.5))
     plt.bar(names, mota_vals, color=colors)
     plt.axhline(0, color="black", linewidth=0.8)
-    plt.title("Сравнение точности трекинга MOTA (%) по всем 5 моделям")
+    plt.title("Сравнение точности трекинга MOTA (%)")
     plt.ylabel("MOTA (%)")
     plt.tight_layout()
     plt.savefig(reports_dir / "chart_mota.png", dpi=150)
     plt.close()
 
     # График 2: стабильность удержания ID (IDF1 %)
-    plt.figure(figsize=(9, 4.5))
+    plt.figure(figsize=(10, 4.5))
     plt.bar(names, idf1_vals, color=colors)
-    plt.title("Стабильность удержания ID (IDF1 %) по всем 5 моделям")
+    plt.title("Стабильность удержания ID (IDF1 %)")
     plt.ylabel("IDF1 (%)")
     plt.tight_layout()
     plt.savefig(reports_dir / "chart_idf1.png", dpi=150)
     plt.close()
 
     # График 3: число ложных срабатываний (FP)
-    plt.figure(figsize=(9, 4.5))
+    plt.figure(figsize=(10, 4.5))
     plt.bar(names, fp_vals, color=colors)
-    plt.title("Ложные срабатывания (False Positives) по всем 5 моделям")
+    plt.title("Ложные срабатывания (False Positives)")
     plt.ylabel("Количество лишних рамок")
     plt.tight_layout()
     plt.savefig(reports_dir / "chart_fp.png", dpi=150)
@@ -152,13 +161,16 @@ def save_charts(rows, reports_dir):
 
 def main():
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    print("Запуск оценки метрик motmetrics для всех пяти моделей...")
+    print("Запуск оценки метрик motmetrics...")
 
     rows = []
     for model_title, short_label, folder_name in MODELS:
-        print(f"\nРасчет для: {model_title}")
         row = evaluate_model(model_title, short_label, folder_name)
+        if row is None:
+            print(f"\nПропуск {model_title}: нет папки {folder_name}")
+            continue
         rows.append(row)
+        print(f"\nРасчет для: {model_title}")
         print(
             f"  MOTA: {row['mota']}% | IDF1: {row['idf1']}% | "
             f"Precision: {row['precision']}% | Recall: {row['recall']}% | "

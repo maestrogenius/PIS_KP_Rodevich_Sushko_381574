@@ -33,8 +33,8 @@ def check_api_health():
 def load_models_list():
     """Запрашивает список рабочих моделей через GET /models."""
     fallback = [
-        {"key": "best_1280", "title": "YOLO11s MOT17 Exp2 (1280, по умолчанию)", "available": True},
-        {"key": "best_exp3_640", "title": "YOLO11s MOT17 Exp3 (640, сбалансированная)", "available": True},
+        {"key": "best_exp7", "title": "YOLO11s MOT17 Exp7 (1280, по умолчанию)", "available": True},
+        {"key": "best_1280", "title": "YOLO11s MOT17 Exp2 (1280, минимум ложных тревог)", "available": True},
         {"key": "yolo11s_coco", "title": "YOLO11s COCO (640, предобученная)", "available": True},
     ]
     try:

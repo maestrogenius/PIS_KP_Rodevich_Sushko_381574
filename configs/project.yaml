@@ -7,7 +7,7 @@ paths:
   yolo_dataset_dir: "data/processed/yolo"
   yolo_yaml: "data/processed/mot17.yaml"
   models_dir: "models"
-  best_weights: "models/best_1280.pt"
+  best_weights: "models/best_exp7.pt"
   reports_dir: "reports"
 
 dataset:

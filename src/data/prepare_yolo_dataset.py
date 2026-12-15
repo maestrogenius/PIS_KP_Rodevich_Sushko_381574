@@ -1,12 +1,17 @@
 """
 Конвертация разметки MOT17 в формат YOLO.
 Раскладывает картинки и текстовые метки по папкам train, val и test.
+Поддерживает прореживание обучающих кадров через TRAIN_FRAME_STEP (например, каждый 3-й кадр).
 """
 
 import os
 from pathlib import Path
 import cv2
 import yaml
+
+
+# Шаг прореживания кадров в train: 1 - все кадры, 3 - каждый 3-й кадр (убирает дубли при 30 fps)
+TRAIN_FRAME_STEP = 3
 
 
 def load_config(config_path="configs/project.yaml"):
@@ -99,6 +104,10 @@ def process_split(split_name, scenes, raw_dir, output_dir):
         boxes_by_frame = parse_ground_truth(gt_file)
         image_files = sorted(img_dir.glob("*.jpg"))
 
+        # Для обучающей выборки берем каждый N-й кадр, чтобы уменьшить переобучение на соседних кадрах
+        if split_name == "train" and TRAIN_FRAME_STEP > 1:
+            image_files = image_files[::TRAIN_FRAME_STEP]
+
         for img_path in image_files:
             frame_idx = int(img_path.stem)
             img = cv2.imread(str(img_path))
@@ -145,12 +154,18 @@ def create_dataset_yaml(output_yaml_path, yolo_dir):
 def main():
     cfg = load_config()
     raw_dir = Path(cfg["paths"]["raw_mot17_dir"])
-    yolo_dir = Path(cfg["paths"]["yolo_dataset_dir"])
-    output_yaml = Path(cfg["paths"]["yolo_yaml"])
+
+    # При прореживании сохраняем в отдельную папку, чтобы не смешивать со старым полным датасетом
+    if TRAIN_FRAME_STEP > 1:
+        yolo_dir = Path(f"data/processed/yolo_step{TRAIN_FRAME_STEP}")
+        output_yaml = Path(f"data/processed/mot17_step{TRAIN_FRAME_STEP}.yaml")
+    else:
+        yolo_dir = Path(cfg["paths"]["yolo_dataset_dir"])
+        output_yaml = Path(cfg["paths"]["yolo_yaml"])
 
     splits = cfg["dataset"]["splits"]
 
-    print("Конвертация MOT17 в формат YOLO...")
+    print(f"Конвертация MOT17 в формат YOLO (шаг train: {TRAIN_FRAME_STEP})...")
     for split_name, scenes in splits.items():
         process_split(split_name, scenes, raw_dir, yolo_dir)
 

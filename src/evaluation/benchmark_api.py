@@ -29,7 +29,7 @@ SAMPLE_VIDEO = Path("reports/demo_video_input.mp4")
 REPORT_CSV = Path("reports/performance/api_benchmark.csv")
 DEMO_ZONE = "[[100,400],[600,400],[600,1000],[100,1000]]"
 
-MODELS_TO_TEST = ["best_1280", "yolo11s_coco"]
+MODELS_TO_TEST = ["best_exp7", "yolo11s_coco"]
 IMAGE_RUNS = 20
 
 

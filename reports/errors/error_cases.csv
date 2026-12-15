@@ -1,13 +1,13 @@
 ﻿Пример;Сцена;Кадр;Тип ошибки;Причина;GT ID;Pred ID;Файл
-Пример 1;MOT17-09;168;ID Switch (IDSW);Перекрытие пешеходов в толпе;22;20;error_case_01_MOT17-09_f168.jpg
-Пример 2;MOT17-09;195;ID Switch (IDSW);Перекрытие пешеходов в толпе;7;7;error_case_02_MOT17-09_f195.jpg
-Пример 3;MOT17-09;8;False Positive (FP);Ложное срабатывание (витрина или фон);-;4;error_case_03_MOT17-09_f8.jpg
-Пример 4;MOT17-09;51;False Positive (FP);Ложное срабатывание (витрина или фон);-;9;error_case_04_MOT17-09_f51.jpg
-Пример 5;MOT17-09;76;False Negative (FN);Пропуск человека (дальний план или перекрытие);7;-;error_case_05_MOT17-09_f76.jpg
-Пример 6;MOT17-09;101;False Negative (FN);Пропуск человека (дальний план или перекрытие);7;-;error_case_06_MOT17-09_f101.jpg
-Пример 7;MOT17-11;20;ID Switch (IDSW);Перекрытие пешеходов в толпе;28;7;error_case_07_MOT17-11_f20.jpg
-Пример 8;MOT17-11;81;ID Switch (IDSW);Перекрытие пешеходов в толпе;13;23;error_case_08_MOT17-11_f81.jpg
-Пример 9;MOT17-11;46;False Positive (FP);Ложное срабатывание (витрина или фон);-;7;error_case_09_MOT17-11_f46.jpg
-Пример 10;MOT17-11;120;False Positive (FP);Ложное срабатывание (витрина или фон);-;15;error_case_10_MOT17-11_f120.jpg
-Пример 11;MOT17-11;145;False Negative (FN);Пропуск человека (дальний план или перекрытие);1;-;error_case_11_MOT17-11_f145.jpg
-Пример 12;MOT17-11;170;False Negative (FN);Пропуск человека (дальний план или перекрытие);6;-;error_case_12_MOT17-11_f170.jpg
+Пример 1;MOT17-09;167;ID Switch (IDSW);Перекрытие пешеходов в толпе;22;15;error_case_01_MOT17-09_f167.jpg
+Пример 2;MOT17-09;197;ID Switch (IDSW);Перекрытие пешеходов в толпе;11;1;error_case_02_MOT17-09_f197.jpg
+Пример 3;MOT17-09;1;False Positive (FP);Ложное срабатывание (витрина или фон);-;5;error_case_03_MOT17-09_f1.jpg
+Пример 4;MOT17-09;26;False Positive (FP);Ложное срабатывание (витрина или фон);-;6;error_case_04_MOT17-09_f26.jpg
+Пример 5;MOT17-09;51;False Negative (FN);Пропуск человека (дальний план или перекрытие);16;-;error_case_05_MOT17-09_f51.jpg
+Пример 6;MOT17-09;76;False Negative (FN);Пропуск человека (дальний план или перекрытие);16;-;error_case_06_MOT17-09_f76.jpg
+Пример 7;MOT17-11;24;ID Switch (IDSW);Перекрытие пешеходов в толпе;28;11;error_case_07_MOT17-11_f24.jpg
+Пример 8;MOT17-11;58;ID Switch (IDSW);Перекрытие пешеходов в толпе;25;16;error_case_08_MOT17-11_f58.jpg
+Пример 9;MOT17-11;84;False Positive (FP);Ложное срабатывание (витрина или фон);-;19;error_case_09_MOT17-11_f84.jpg
+Пример 10;MOT17-11;109;False Positive (FP);Ложное срабатывание (витрина или фон);-;22;error_case_10_MOT17-11_f109.jpg
+Пример 11;MOT17-11;134;False Negative (FN);Пропуск человека (дальний план или перекрытие);6;-;error_case_11_MOT17-11_f134.jpg
+Пример 12;MOT17-11;159;False Negative (FN);Пропуск человека (дальний план или перекрытие);13;-;error_case_12_MOT17-11_f159.jpg

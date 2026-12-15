@@ -13,7 +13,7 @@ import pandas as pd
 
 
 RAW_DIR = Path("data/raw/MOT17")
-PRED_DIR = Path("reports/predictions/exp2_1280")
+PRED_DIR = Path("reports/predictions/exp7_best")
 ERRORS_DIR = Path("reports/errors")
 TEST_SCENES = ["MOT17-09-FRCNN", "MOT17-11-FRCNN"]
 
@@ -123,7 +123,7 @@ def main():
     for old_img in ERRORS_DIR.glob("error_case_*.jpg"):
         old_img.unlink()
 
-    print("Поиск характерных ошибок модели Exp2 (1280, best_1280.pt) на тестовых сценах...")
+    print("Поиск характерных ошибок модели Exp7 (1280, best_exp7.pt) на тестовых сценах...")
 
     table_rows = []
     next_idx = 1

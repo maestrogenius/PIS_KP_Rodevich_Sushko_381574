@@ -45,7 +45,7 @@ def test_health():
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-    assert body["default_model"] == "best_1280"
+    assert body["default_model"] == "best_exp7"
     assert "device" in body
 
 
@@ -57,7 +57,7 @@ def test_detect_image_ok():
             "/detect-image",
             files={"file": ("test.jpg", jpg_bytes, "image/jpeg")},
             data={
-                "model_name": "best_1280",
+                "model_name": "best_exp7",
                 "conf_threshold": "0.25",
                 "zone_polygon": "[[100,100],[400,100],[400,400],[100,400]]",
             },
@@ -100,7 +100,7 @@ def test_track_video_ok_and_download(tmp_path):
         resp = client.post(
             "/track-video",
             files={"file": ("clip.mp4", mp4_bytes, "video/mp4")},
-            data={"model_name": "best_1280", "conf_threshold": "0.25"},
+            data={"model_name": "best_exp7", "conf_threshold": "0.25"},
         )
         assert resp.status_code == 200
         body = resp.json()
