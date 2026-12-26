@@ -101,3 +101,24 @@ def polygon_json(width, height, left, top, right, bottom):
     """JSON полигона в том виде, в котором его ждёт REST API."""
     polygon = polygon_from_percents(width, height, left, top, right, bottom)
     return json.dumps(polygon, separators=(",", ":"))
+
+
+def zones_json(width, height, rects):
+    """JSON списка прямоугольников. Пустой список зон API получает как пустую строку."""
+    if not rects:
+        return ""
+    polygons = []
+    for rect in rects:
+        polygons.append(
+            polygon_from_percents(
+                width,
+                height,
+                rect["left"],
+                rect["top"],
+                rect["right"],
+                rect["bottom"],
+            )
+        )
+    if len(polygons) == 1:
+        return json.dumps(polygons[0], separators=(",", ":"))
+    return json.dumps(polygons, separators=(",", ":"))

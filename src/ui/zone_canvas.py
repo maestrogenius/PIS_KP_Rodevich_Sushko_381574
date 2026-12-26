@@ -6,7 +6,7 @@ import io
 import streamlit as st
 from PIL import Image
 
-from src.ui.zone import normalize_percents, polygon_from_percents, polygon_json
+from src.ui.zone import normalize_percents, polygon_from_percents, zones_json
 
 _CANVAS = None
 
@@ -33,7 +33,8 @@ export default function(component) {
   }
   const ctx = canvas.getContext("2d");
   const img = new Image();
-  let rect = data.rect || null;
+  let rects = Array.isArray(data.rects) ? data.rects.slice() : [];
+  let draft = null;
   let drawing = false;
   let origin = null;
 
@@ -51,18 +52,21 @@ export default function(component) {
     if (img.complete && img.naturalWidth) {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     }
-    if (!rect) {
-      return;
-    }
-    const x = rect.left / 100 * canvas.width;
-    const y = rect.top / 100 * canvas.height;
-    const w = (rect.right - rect.left) / 100 * canvas.width;
-    const h = (rect.bottom - rect.top) / 100 * canvas.height;
-    ctx.fillStyle = "rgba(220, 38, 38, 0.28)";
-    ctx.strokeStyle = "rgb(220, 38, 38)";
-    ctx.lineWidth = Math.max(2, canvas.width / 400);
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeRect(x, y, w, h);
+    const shown = draft ? rects.concat([draft]) : rects;
+    shown.forEach((rect, index) => {
+      const x = rect.left / 100 * canvas.width;
+      const y = rect.top / 100 * canvas.height;
+      const w = (rect.right - rect.left) / 100 * canvas.width;
+      const h = (rect.bottom - rect.top) / 100 * canvas.height;
+      ctx.fillStyle = "rgba(220, 38, 38, 0.28)";
+      ctx.strokeStyle = "rgb(220, 38, 38)";
+      ctx.lineWidth = Math.max(2, canvas.width / 400);
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = "rgb(220, 38, 38)";
+      ctx.font = Math.max(14, Math.round(canvas.width / 40)) + "px sans-serif";
+      ctx.fillText(String(index + 1), x + 6, y + Math.max(16, canvas.width / 35));
+    });
   }
 
   function layout() {
@@ -101,7 +105,7 @@ export default function(component) {
     drawing = true;
     canvas.setPointerCapture(event.pointerId);
     origin = percentAt(event);
-    rect = rectangle(origin[0], origin[1]);
+    draft = rectangle(origin[0], origin[1]);
     paint();
   }
 
@@ -110,7 +114,7 @@ export default function(component) {
       return;
     }
     const point = percentAt(event);
-    rect = rectangle(point[0], point[1]);
+    draft = rectangle(point[0], point[1]);
     paint();
   }
 
@@ -120,19 +124,21 @@ export default function(component) {
     }
     drawing = false;
     const point = percentAt(event);
-    rect = rectangle(point[0], point[1]);
-    paint();
-    if (rect.right - rect.left < 0.8 || rect.bottom - rect.top < 0.8) {
-      rect = data.rect || null;
+    draft = rectangle(point[0], point[1]);
+    if (draft.right - draft.left < 0.8 || draft.bottom - draft.top < 0.8) {
+      draft = null;
       paint();
       return;
     }
-    setStateValue("zone", {
-      left: Math.round(rect.left * 10) / 10,
-      top: Math.round(rect.top * 10) / 10,
-      right: Math.round(rect.right * 10) / 10,
-      bottom: Math.round(rect.bottom * 10) / 10,
-    });
+    rects = rects.concat([{
+      left: Math.round(draft.left * 10) / 10,
+      top: Math.round(draft.top * 10) / 10,
+      right: Math.round(draft.right * 10) / 10,
+      bottom: Math.round(draft.bottom * 10) / 10,
+    }]);
+    draft = null;
+    paint();
+    setStateValue("zones", rects);
   }
 
   canvas.addEventListener("pointerdown", onDown);
@@ -182,47 +188,64 @@ def _jpeg_data_url(image, max_width=960):
     return f"data:image/jpeg;base64,{encoded}"
 
 
-def _remember_zone(key):
+def _clean_rects(zones):
+    cleaned = []
+    if not isinstance(zones, list):
+        return cleaned
+    for zone in zones:
+        if not isinstance(zone, dict):
+            continue
+        try:
+            left, top, right, bottom = normalize_percents(
+                zone["left"], zone["top"], zone["right"], zone["bottom"]
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+        cleaned.append({"left": left, "top": top, "right": right, "bottom": bottom})
+    return cleaned
+
+
+def _remember_zones(key):
     state = st.session_state.get(key) or {}
-    zone = state.get("zone") if isinstance(state, dict) else None
-    if not isinstance(zone, dict):
-        return
-    try:
-        left, top, right, bottom = normalize_percents(
-            zone["left"], zone["top"], zone["right"], zone["bottom"]
-        )
-    except (KeyError, TypeError, ValueError):
-        return
-    st.session_state.zone_l_keep = left
-    st.session_state.zone_t_keep = top
-    st.session_state.zone_r_keep = right
-    st.session_state.zone_b_keep = bottom
+    zones = state.get("zones") if isinstance(state, dict) else None
+    st.session_state.zone_rects_keep = _clean_rects(zones)
 
 
 def render_zone_canvas(image, key, hint):
-    """Показывает кадр и возвращает JSON прямоугольника, нарисованного на нём."""
+    """Показывает кадр и возвращает JSON всех прямоугольников, нарисованных на нём."""
     width, height = image.size
-    left = float(st.session_state.zone_l_keep)
-    top = float(st.session_state.zone_t_keep)
-    right = float(st.session_state.zone_r_keep)
-    bottom = float(st.session_state.zone_b_keep)
+    rects = list(st.session_state.zone_rects_keep)
+    left, right = st.columns(2)
+    if left.button("Убрать последнюю зону", key=f"{key}-pop", disabled=not rects):
+        st.session_state.zone_rects_keep = rects[:-1]
+        st.rerun()
+    if right.button("Очистить зоны", key=f"{key}-clear", disabled=not rects):
+        st.session_state.zone_rects_keep = []
+        st.rerun()
+
+    rects = list(st.session_state.zone_rects_keep)
     _canvas()(
         data={
             "image": _jpeg_data_url(image),
             "width": width,
             "height": height,
-            "rect": {"left": left, "top": top, "right": right, "bottom": bottom},
+            "rects": rects,
         },
-        default={"zone": {"left": left, "top": top, "right": right, "bottom": bottom}},
+        default={"zones": rects},
         key=key,
-        on_zone_change=lambda: _remember_zone(key),
+        on_zones_change=lambda: _remember_zones(key),
     )
-    left = float(st.session_state.zone_l_keep)
-    top = float(st.session_state.zone_t_keep)
-    right = float(st.session_state.zone_r_keep)
-    bottom = float(st.session_state.zone_b_keep)
-    polygon = polygon_from_percents(width, height, left, top, right, bottom)
-    x1, y1 = polygon[0]
-    x2, y2 = polygon[2]
-    st.caption(f"{hint} Сейчас {x2 - x1}×{y2 - y1} px, от ({x1}, {y1}) до ({x2}, {y2}).")
-    return polygon_json(width, height, left, top, right, bottom)
+    rects = list(st.session_state.zone_rects_keep)
+    parts = []
+    for index, rect in enumerate(rects, start=1):
+        polygon = polygon_from_percents(
+            width, height, rect["left"], rect["top"], rect["right"], rect["bottom"]
+        )
+        x1, y1 = polygon[0]
+        x2, y2 = polygon[2]
+        parts.append(f"{index}: {x2 - x1}×{y2 - y1} px, от ({x1}, {y1}) до ({x2}, {y2})")
+    if parts:
+        st.caption(f"{hint} Зон: {len(parts)}. " + "; ".join(parts) + ".")
+    else:
+        st.caption(f"{hint} Зон пока нет.")
+    return zones_json(width, height, rects)

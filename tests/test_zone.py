@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.ui.zone import initial_percents, normalize_percents, polygon_from_percents, polygon_json
+from src.ui.zone import initial_percents, normalize_percents, polygon_from_percents, polygon_json, zones_json
 
 
 def test_default_zone_roundtrip_on_mot17_frame():
@@ -23,6 +23,16 @@ def test_crossed_edges_still_make_a_rectangle():
     polygon = polygon_from_percents(100, 100, 80, 70, 20, 10)
     assert polygon[0][0] < polygon[1][0]
     assert polygon[0][1] < polygon[2][1]
+
+
+def test_zones_json_keeps_one_polygon_and_lists_several():
+    one = [{"left": 10, "top": 20, "right": 50, "bottom": 80}]
+    two = one + [{"left": 60, "top": 10, "right": 90, "bottom": 40}]
+    assert zones_json(200, 100, one) == "[[20,20],[100,20],[100,80],[20,80]]"
+    assert zones_json(200, 100, two) == (
+        "[[[20,20],[100,20],[100,80],[20,80]],[[120,10],[180,10],[180,40],[120,40]]]"
+    )
+    assert zones_json(200, 100, []) == ""
 
 
 def test_normalize_percents_sorts_and_clamps():

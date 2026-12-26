@@ -60,18 +60,20 @@ def load_models_list():
 
 
 def init_zone_percents():
-    """Ставит стартовый прямоугольник из DEMO_ZONE, пока его не нарисовали заново."""
-    if "zone_l_keep" in st.session_state:
+    """Ставит стартовый прямоугольник из DEMO_ZONE. Дальше зоны добавляют рисованием."""
+    if "zone_rects_keep" in st.session_state:
         return
     left, top, right, bottom = initial_percents(os.environ.get("DEMO_ZONE"))
 
     def snap(value):
         return round(float(value), 1)
 
-    st.session_state.zone_l_keep = snap(left)
-    st.session_state.zone_t_keep = snap(top)
-    st.session_state.zone_r_keep = snap(right)
-    st.session_state.zone_b_keep = snap(bottom)
+    st.session_state.zone_rects_keep = [{
+        "left": snap(left),
+        "top": snap(top),
+        "right": snap(right),
+        "bottom": snap(bottom),
+    }]
 
 
 def video_first_frame(data, suffix):
@@ -133,7 +135,7 @@ def render_sidebar(health):
     use_roi = st.sidebar.checkbox("Включить охранную зону (ROI)", value=True)
     init_zone_percents()
     if use_roi:
-        st.sidebar.caption("Зону задают мышью: зажмите кнопку и растяните прямоугольник на кадре.")
+        st.sidebar.caption("Зоны задают мышью: каждый новый прямоугольник добавляется к уже нарисованным.")
 
     return model_key, conf_threshold, use_roi
 
@@ -176,7 +178,7 @@ def render_image_tab(model_key, conf_threshold, use_roi):
             zone_polygon = render_zone_canvas(
                 image,
                 key="zone-image",
-                hint="Нарисуйте прямоугольник мышью на кадре.",
+                hint="Нарисуйте прямоугольники мышью на кадре.",
             )
         else:
             st.image(image, use_container_width=True)
@@ -250,7 +252,7 @@ def render_video_tab(model_key, conf_threshold, use_roi):
             zone_polygon = render_zone_canvas(
                 Image.open(io.BytesIO(png)).convert("RGB"),
                 key="zone-video",
-                hint="Первый кадр. Нарисуйте прямоугольник мышью.",
+                hint="Первый кадр. Нарисуйте прямоугольники мышью.",
             )
 
     if st.button("Запустить трекинг видео", key="btn_track_vid"):

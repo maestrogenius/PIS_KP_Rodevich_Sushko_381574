@@ -11,8 +11,32 @@ import cv2
 import numpy as np
 from ultralytics import YOLO
 
+DEFAULT_DEMO_ZONE = [[100, 400], [600, 400], [600, 1000], [100, 1000]]
+
+
+def load_env_file(path):
+    """Подхватывает KEY=VALUE из .env и не затирает уже заданные переменные окружения."""
+    path = Path(path)
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not key:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ.setdefault(key, value)
+
+
 def parse_demo_zone(raw):
     """Читает прямоугольник охранной зоны из DEMO_ZONE: [[x, y], ...]."""
+    if raw is None or not str(raw).strip():
+        return [point[:] for point in DEFAULT_DEMO_ZONE]
     try:
         points = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -35,20 +59,34 @@ def parse_demo_zone(raw):
     return zone
 
 
+def iter_zones(zone_polygon):
+    """Приводит одну зону или список зон к списку полигонов."""
+    if not zone_polygon:
+        return []
+    first = zone_polygon[0]
+    if isinstance(first, (list, tuple)) and first and isinstance(first[0], (list, tuple)):
+        return list(zone_polygon)
+    return [zone_polygon]
+
+
 def is_point_in_zone(x1, y1, x2, y2, zone_polygon):
     """
-    Проверяет, зашел ли человек внутрь охранной зоны.
+    Проверяет, зашел ли человек внутрь хотя бы одной охранной зоны.
     Берет центр нижней границы рамки (область ступней) и проверяет
     через библиотечную функцию cv2.pointPolygonTest().
     """
-    if not zone_polygon:
+    zones = iter_zones(zone_polygon)
+    if not zones:
         return False
 
     foot_x = (x1 + x2) / 2.0
     foot_y = float(y2)
-    poly = np.array(zone_polygon, dtype=np.int32)
-    result = cv2.pointPolygonTest(poly, (foot_x, foot_y), False)
-    return result >= 0
+    for zone in zones:
+        poly = np.array(zone, dtype=np.int32)
+        result = cv2.pointPolygonTest(poly, (foot_x, foot_y), False)
+        if result >= 0:
+            return True
+    return False
 
 
 class PeopleDetectorTracker:
@@ -108,8 +146,8 @@ class PeopleDetectorTracker:
         """Рисует на кадре охранную зону, рамки людей и статус тревоги."""
         vis = image_bgr.copy()
 
-        if zone_polygon:
-            poly = np.array(zone_polygon, dtype=np.int32)
+        for zone in iter_zones(zone_polygon):
+            poly = np.array(zone, dtype=np.int32)
             cv2.polylines(vis, [poly], isClosed=True, color=(0, 255, 255), thickness=2)
 
         alarm_now = False
@@ -261,11 +299,16 @@ def create_demo_video(frames_dir, output_mp4, num_frames=50, fps=25.0):
 if __name__ == "__main__":
     # Укажи путь к своему видеофайлу (например, r"C:\Users\alexa\Downloads\video.mp4"),
     # чтобы прогнать его напрямую. Если оставить None, выполнится стандартная проверка на MOT17-09.
+    load_env_file(Path(__file__).resolve().parents[2] / ".env")
     CUSTOM_VIDEO_PATH = os.environ.get("CUSTOM_VIDEO_PATH")
 
     detector = PeopleDetectorTracker()
-    demo_zone = parse_demo_zone(os.environ.get("DEMO_ZONE"))
-    
+    try:
+        demo_zone = parse_demo_zone(os.environ.get("DEMO_ZONE"))
+    except ValueError as exc:
+        print(exc)
+        raise SystemExit(1) from exc
+
     if CUSTOM_VIDEO_PATH:
         custom_in = Path(CUSTOM_VIDEO_PATH)
         custom_out = Path("reports") / f"{custom_in.stem}_tracked.mp4"

@@ -54,6 +54,12 @@ def test_is_point_in_zone():
     zone = [[100, 100], [500, 100], [500, 500], [100, 500]]
     assert is_point_in_zone(250, 150, 350, 300, zone) is True
     assert is_point_in_zone(10, 10, 50, 50, zone) is False
+    zones = [
+        [[100, 100], [200, 100], [200, 200], [100, 200]],
+        [[300, 300], [400, 300], [400, 400], [300, 400]],
+    ]
+    assert is_point_in_zone(320, 300, 380, 380, zones) is True
+    assert is_point_in_zone(10, 10, 50, 50, zones) is False
 
 
 def test_tracker_predict_image():

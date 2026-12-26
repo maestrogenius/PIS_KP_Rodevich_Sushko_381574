@@ -159,19 +159,8 @@ def get_tracker(model_key, conf_threshold):
     return tracker
 
 
-def parse_zone_polygon(zone_json):
-    """Проверяет и преобразует JSON-строку полигона ROI в список координат [[x, y], ...]."""
-    if zone_json is None or not zone_json.strip():
-        return None
-
-    try:
-        points = json.loads(zone_json)
-    except json.JSONDecodeError:
-        raise HTTPException(
-            status_code=400,
-            detail="Некорректный JSON в поле zone_polygon. Пример: [[100,400],[600,400],[600,1000],[100,1000]]",
-        )
-
+def _clean_polygon(points):
+    """Проверяет один полигон и возвращает точки [[x, y], ...]."""
     if not isinstance(points, list) or len(points) < 3:
         raise HTTPException(
             status_code=400,
@@ -193,6 +182,37 @@ def parse_zone_polygon(zone_json):
                 detail="Координаты точек полигона должны быть числами.",
             )
     return cleaned
+
+
+def parse_zone_polygon(zone_json):
+    """
+    Читает одну зону [[x, y], ...] или несколько зон [[[x, y], ...], ...].
+    Одна зона возвращается списком точек, несколько - списком полигонов.
+    """
+    if zone_json is None or not zone_json.strip():
+        return None
+
+    try:
+        points = json.loads(zone_json)
+    except json.JSONDecodeError:
+        raise HTTPException(
+            status_code=400,
+            detail="Некорректный JSON в поле zone_polygon. Пример: [[100,400],[600,400],[600,1000],[100,1000]]",
+        )
+
+    if points == []:
+        return None
+
+    if (
+        isinstance(points, list)
+        and points
+        and isinstance(points[0], list)
+        and points[0]
+        and isinstance(points[0][0], list)
+    ):
+        return [_clean_polygon(polygon) for polygon in points]
+
+    return _clean_polygon(points)
 
 
 def write_request_log(endpoint, model_key, status_code, elapsed_ms, summary):
